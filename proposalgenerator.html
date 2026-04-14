@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>YookuInc — Upwork Proposal Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2026;
+    --border: #2a2d35;
+    --border2: #363a45;
+    --text: #e8e9eb;
+    --muted: #7a7f8e;
+    --accent: #c8f060;
+    --accent2: #a8d040;
+    --accent-dim: rgba(200,240,96,0.08);
+    --accent-dim2: rgba(200,240,96,0.15);
+    --red: #ff6b6b;
+    --amber: #ffc94d;
+    --green: #c8f060;
+    --blue: #7eb8f7;
+    --radius: 10px;
+    --mono: 'DM Mono', monospace;
+    --serif: 'Fraunces', serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: var(--serif);
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .logo span {
+    color: var(--accent);
+    font-style: italic;
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 300;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .tagline {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  input, textarea, select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 10px 14px;
+    width: 100%;
+    outline: none;
+    transition: border-color 0.15s;
+    resize: vertical;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  select option { background: var(--surface2); }
+
+  textarea { min-height: 100px; }
+
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .section-title {
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .connects-row {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 8px;
+  }
+
+  .connects-row input[type=range] {
+    flex: 1;
+    padding: 0;
+    height: 4px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    border: none;
+    background: transparent;
+  }
+
+  .connects-val {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--accent);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  .generate-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--accent);
+    color: #0e0f11;
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.15s, transform 0.1s;
+    margin-top: 0.5rem;
+  }
+
+  .generate-btn:hover { background: var(--accent2); }
+  .generate-btn:active { transform: scale(0.99); }
+  .generate-btn:disabled { background: var(--border2); color: var(--muted); cursor: not-allowed; }
+
+  .results { margin-top: 2rem; display: none; }
+  .results.visible { display: block; }
+
+  .score-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .score-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+    text-align: center;
+  }
+
+  .score-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .score-value {
+    font-family: var(--serif);
+    font-size: 36px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .score-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .verdict-bar {
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  .verdict-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .verdict-text { font-weight: 500; }
+  .verdict-reason { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  .verdict-go { background: rgba(200,240,96,0.08); border: 1px solid rgba(200,240,96,0.25); }
+  .verdict-go .verdict-dot { background: var(--green); }
+  .verdict-go .verdict-text { color: var(--green); }
+
+  .verdict-maybe { background: rgba(255,201,77,0.08); border: 1px solid rgba(255,201,77,0.25); }
+  .verdict-maybe .verdict-dot { background: var(--amber); }
+  .verdict-maybe .verdict-text { color: var(--amber); }
+
+  .verdict-skip { background: rgba(255,107,107,0.08); border: 1px solid rgba(255,107,107,0.25); }
+  .verdict-skip .verdict-dot { background: var(--red); }
+  .verdict-skip .verdict-text { color: var(--red); }
+
+  .stack-analysis {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .stack-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .chip {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-family: var(--mono);
+  }
+
+  .chip-match { background: rgba(200,240,96,0.12); color: var(--green); border: 1px solid rgba(200,240,96,0.3); }
+  .chip-partial { background: rgba(255,201,77,0.12); color: var(--amber); border: 1px solid rgba(255,201,77,0.3); }
+  .chip-miss { background: rgba(255,107,107,0.1); color: var(--red); border: 1px solid rgba(255,107,107,0.25); }
+
+  .chip-legend {
+    display: flex;
+    gap: 16px;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+
+  .chip-legend span { display: flex; align-items: center; gap: 5px; }
+
+  .proposal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .proposal-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .proposal-header-label {
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .copy-btn {
+    background: var(--accent-dim2);
+    border: 1px solid rgba(200,240,96,0.3);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .copy-btn:hover { background: var(--accent-dim); }
+
+  .proposal-body {
+    padding: 1.25rem;
+    white-space: pre-wrap;
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text);
+    min-height: 200px;
+  }
+
+  .loading-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem;
+    gap: 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-box {
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.25);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    color: var(--red);
+    font-size: 13px;
+    margin-bottom: 1rem;
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 12px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+
+  @media (max-width: 600px) {
+    .grid, .grid-3, .score-row { grid-template-columns: 1fr; }
+    .field.full { grid-column: 1; }
+    h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div>
+      <h1>Proposal <em>Generator</em></h1>
+      <p class="tagline">Stack analysis · Connects ROI · Tailored proposal — powered by Claude</p>
+    </div>
+    <div class="logo"><span>Yooku</span>Inc</div>
+  </header>
+
+  <!-- Job Details -->
+  <div class="section-card">
+    <div class="section-title">Job details</div>
+    <div class="grid">
+      <div class="field">
+        <label>Job title</label>
+        <input type="text" id="jobTitle" placeholder="e.g. Full-Stack Developer for SaaS Dashboard"/>
+      </div>
+      <div class="field">
+        <label>Budget / Rate</label>
+        <input type="text" id="jobBudget" placeholder="e.g. $500 fixed / $40/hr"/>
+      </div>
+    </div>
+    <div class="field full" style="margin-bottom:1rem">
+      <label>Job description</label>
+      <textarea id="jobDesc" rows="6" placeholder="Paste the full job description here..."></textarea>
+    </div>
+    <div class="grid-3">
+      <div class="field">
+        <label>Job skills / stack listed</label>
+        <input type="text" id="jobStack" placeholder="e.g. React, Node.js, PostgreSQL"/>
+      </div>
+      <div class="field">
+        <label>Project type</label>
+        <select id="projectType">
+          <option value="fixed">Fixed price</option>
+          <option value="hourly">Hourly</option>
+          <option value="ongoing">Ongoing / retainer</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Experience level required</label>
+        <select id="expLevel">
+          <option value="entry">Entry</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="expert">Expert</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Stack -->
+  <div class="section-card">
+    <div class="section-title">My stack</div>
+    <div class="grid">
+      <div class="field">
+        <label>Core skills</label>
+        <input type="text" id="myStack" value="React, Python, Supabase, PostgreSQL, Node.js, REST APIs, Vercel, Render, Streamlit, Plotly Dash"/>
+      </div>
+      <div class="field">
+        <label>Additional skills</label>
+        <input type="text" id="myExtra" value="n8n, Claude API, OpenAI API, Paystack, Tailwind CSS, JavaScript, TypeScript"/>
+      </div>
+    </div>
+    <div class="field full">
+      <label>Relevant experience / highlights</label>
+      <textarea id="myExp" rows="3" placeholder="e.g. Built InsureTrack PWA (React + Supabase), Moon Time health app with Claude API chatbot, Plotly Dash sales dashboard deployed on Render...">Built InsureTrack PWA (React + Supabase + PostgreSQL), Moon Time women's health app with Claude API chatbot and multilingual support, Plotly Dash sales analytics dashboard (Render), Paystack payment integration with Node.js/Express backend, n8n automation pipelines, Google Apps Script outreach systems. Based in Accra, Ghana. Full-stack developer under YookuInc brand.</textarea>
+    </div>
+  </div>
+
+  <!-- Connects -->
+  <div class="section-card">
+    <div class="section-title">Connects cost</div>
+    <div class="field">
+      <label>How many connects does this job cost?</label>
+      <div class="connects-row">
+        <input type="range" id="connectsSlider" min="1" max="16" step="1" value="6"/>
+        <span class="connects-val" id="connectsVal">6</span>
+      </div>
+    </div>
+    <div class="grid-3" style="margin-top:1rem">
+      <div class="field">
+        <label>Your connects balance</label>
+        <input type="number" id="connectsBalance" placeholder="e.g. 80" min="0"/>
+      </div>
+      <div class="field">
+        <label>Proposals : 5-10 listed?</label>
+        <select id="competition">
+          <option value="low">Low (under 5)</option>
+          <option value="medium" selected>Medium (5–10)</option>
+          <option value="high">High (10–20)</option>
+          <option value="very-high">Very high (20+)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Client hire rate</label>
+        <select id="hireRate">
+          <option value="unknown">Unknown</option>
+          <option value="low">Low (&lt;20%)</option>
+          <option value="medium">Medium (20–50%)</option>
+          <option value="high">High (50%+)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <button class="generate-btn" id="generateBtn" onclick="generate()">
+    Analyse &amp; Generate Proposal
+  </button>
+
+  <!-- Results -->
+  <div class="results" id="results">
+
+    <div class="score-row" id="scoreRow"></div>
+    <div id="verdictBar"></div>
+    <div class="stack-analysis" id="stackAnalysis"></div>
+
+    <div class="proposal-box">
+      <div class="proposal-header">
+        <span class="proposal-header-label">Generated proposal</span>
+        <button class="copy-btn" onclick="copyProposal()">Copy</button>
+      </div>
+      <div class="proposal-body" id="proposalBody">
+        <div class="loading-state" id="loadingState">
+          <div class="spinner"></div>
+          <span id="loadingMsg">Analysing job and generating proposal...</span>
+          <div class="progress-bar" style="width:200px">
+            <div class="progress-fill" id="progressFill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+const MY_STACK_DEFAULT = [
+  'react','python','supabase','postgresql','node.js','node','rest api','rest apis',
+  'vercel','render','streamlit','plotly','plotly dash','javascript','typescript',
+  'tailwind','tailwindcss','n8n','claude api','openai','paystack','express',
+  'html','css','git','github','sql','flask','fastapi','vite','pwa',
+  'react native','jwt','auth','authentication','rls','row level security'
+];
+
+const RELATED = {
+  'vue': 'react', 'angular': 'react', 'next.js': 'react', 'nextjs': 'react',
+  'svelte': 'react', 'django': 'python', 'fastapi': 'python', 'flask': 'python',
+  'mysql': 'postgresql', 'mongodb': 'postgresql', 'sqlite': 'postgresql',
+  'firebase': 'supabase', 'aws': 'vercel', 'heroku': 'render',
+  'zapier': 'n8n', 'make': 'n8n', 'integromat': 'n8n',
+  'stripe': 'paystack', 'openai api': 'claude api',
+  'graphql': 'rest apis', 'bootstrap': 'tailwind',
+  'supabase auth': 'supabase', 'user authentication': 'auth',
+  'multi-factor authentication': 'auth', 'mfa': 'auth',
+  'frontend development': 'react', 'session persistence': 'supabase',
+  'protected routes': 'react', 'route protection': 'react',
+  'environment variables': 'vercel', 'deployment': 'vercel'
+};
+
+// Whitelist of known tech keywords extracted from job descriptions.
+// Only tokens matching this list are treated as skills — everything else
+// (prose, instructions, business context) is ignored to prevent false gaps.
+const TECH_WHITELIST = new Set([
+  'react','vue','angular','svelte','next.js','nextjs','nuxt','vite','remix',
+  'javascript','typescript','html','css','sass','less','tailwind','tailwindcss',
+  'bootstrap','material ui','shadcn','chakra ui','radix',
+  'node','node.js','express','nestjs','fastapi','flask','django','rails','laravel',
+  'python','ruby','php','java','go','golang','rust','c#','.net','kotlin','swift',
+  'supabase','firebase','appwrite','pocketbase','neon','planetscale',
+  'postgresql','mysql','mongodb','sqlite','redis','dynamodb','cassandra',
+  'rest api','rest apis','graphql','grpc','websockets','trpc',
+  'vercel','netlify','render','railway','heroku','aws','gcp','azure','cloudflare',
+  'docker','kubernetes','ci/cd','github actions','terraform',
+  'git','github','gitlab','bitbucket',
+  'streamlit','plotly','plotly dash','dash','d3','d3.js','recharts','chart.js',
+  'openai','claude api','anthropic','langchain','llamaindex','openai api',
+  'stripe','paystack','lemonsqueezy','paddle',
+  'n8n','zapier','make','integromat','airtable',
+  'sql','nosql','orm','prisma','drizzle','sequelize','sqlalchemy',
+  'jwt','oauth','auth','authentication','supabase auth','clerk','auth0','nextauth',
+  'mfa','multi-factor authentication','2fa','sso',
+  'pwa','react native','expo','flutter','ionic','capacitor',
+  'tailwind css','framer motion','gsap','three.js',
+  'pandas','numpy','scikit-learn','tensorflow','pytorch','hugging face',
+  'figma','sketch','zeplin',
+  'postman','swagger','openapi',
+  'vite','webpack','rollup','parcel','esbuild','turbopack',
+  'session','session persistence','protected routes','route protection',
+  'environment variables','deployment','vercel deployment','frontend development',
+  'user authentication','access control','role-based access','rls','row level security',
+  'password reset','email verification','magic link','social login',
+]);
+
+document.getElementById('connectsSlider').addEventListener('input', function() {
+  document.getElementById('connectsVal').textContent = this.value;
+});
+
+function parseSkills(str) {
+  return str.toLowerCase().split(/[,\n]+/).map(s => s.trim()).filter(Boolean);
+}
+
+// Extract only recognised tech keywords from a block of text (job description prose).
+// Uses a sliding window over word tokens to match multi-word terms first, then single words.
+function extractTechKeywords(text) {
+  const lower = text.toLowerCase();
+  const found = new Set();
+
+  // Check multi-word whitelist terms first (longest match wins)
+  const multiWord = [...TECH_WHITELIST].filter(t => t.includes(' ')).sort((a,b) => b.length - a.length);
+  multiWord.forEach(term => {
+    if (lower.includes(term)) found.add(term);
+  });
+
+  // Tokenise and check single-word terms
+  const tokens = lower.split(/[\s,.()\[\]\/\-:;!?'"]+/).filter(Boolean);
+  tokens.forEach(tok => {
+    if (TECH_WHITELIST.has(tok)) found.add(tok);
+  });
+
+  return [...found];
+}
+
+function analyseStack(jobStackStr) {
+  // If the user filled in the "Job skills / stack listed" field, parse it directly.
+  // Otherwise fall back to tech-keyword extraction from the full description.
+  const jobStackField = document.getElementById('jobStack').value.trim();
+  let jobSkills;
+
+  if (jobStackField) {
+    // User explicitly listed skills — parse them as-is (comma separated)
+    jobSkills = parseSkills(jobStackField);
+  } else {
+    // No explicit skill list — extract only real tech tokens from description prose
+    jobSkills = extractTechKeywords(jobStackStr);
+  }
+
+  // Deduplicate
+  jobSkills = [...new Set(jobSkills)];
+
+  const mySkills = parseSkills(
+    document.getElementById('myStack').value + ',' + document.getElementById('myExtra').value
+  );
+  const mySet = new Set([...mySkills, ...MY_STACK_DEFAULT]);
+
+  const matches = [], partials = [], misses = [];
+
+  jobSkills.forEach(skill => {
+    const s = skill.toLowerCase();
+    if (mySet.has(s) || [...mySet].some(m => s.includes(m) || m.includes(s))) {
+      matches.push(skill);
+    } else if (RELATED[s] && (mySet.has(RELATED[s]) || [...mySet].some(m => RELATED[s].includes(m) || m.includes(RELATED[s])))) {
+      partials.push(skill);
+    } else {
+      misses.push(skill);
+    }
+  });
+
+  const total = jobSkills.length || 1;
+  const score = Math.round(((matches.length + partials.length * 0.5) / total) * 100);
+  return { matches, partials, misses, score };
+}
+
+function assessConnects(connectsCost, budget, competition, hireRate, compatibility) {
+  let score = 100;
+  const budgetNum = parseInt((budget || '0').replace(/[^0-9]/g, '')) || 0;
+
+  // Deduct for high connects cost relative to budget
+  if (connectsCost >= 12) score -= 25;
+  else if (connectsCost >= 8) score -= 15;
+  else if (connectsCost >= 6) score -= 8;
+
+  // Competition penalty
+  if (competition === 'very-high') score -= 30;
+  else if (competition === 'high') score -= 20;
+  else if (competition === 'medium') score -= 10;
+
+  // Budget bonus
+  if (budgetNum >= 1000) score += 15;
+  else if (budgetNum >= 500) score += 8;
+  else if (budgetNum < 100) score -= 20;
+
+  // Hire rate bonus
+  if (hireRate === 'high') score += 15;
+  else if (hireRate === 'medium') score += 5;
+  else if (hireRate === 'low') score -= 15;
+
+  // Compatibility factor
+  score = Math.round(score * (compatibility / 100) * 0.4 + score * 0.6);
+
+  return Math.max(0, Math.min(100, score));
+}
+
+function getVerdict(connectsScore, compatScore) {
+  const avg = (connectsScore + compatScore) / 2;
+  if (avg >= 65) return { cls: 'verdict-go', label: 'Bid on this', icon: '●' };
+  if (avg >= 40) return { cls: 'verdict-maybe', label: 'Proceed with caution', icon: '●' };
+  return { cls: 'verdict-skip', label: 'Skip — not worth the connects', icon: '●' };
+}
+
+function scoreColor(n) {
+  if (n >= 70) return '#c8f060';
+  if (n >= 45) return '#ffc94d';
+  return '#ff6b6b';
+}
+
+let generatedProposal = '';
+
+async function generate() {
+  const jobTitle = document.getElementById('jobTitle').value.trim();
+  const jobDesc = document.getElementById('jobDesc').value.trim();
+  const jobStack = document.getElementById('jobStack').value.trim();
+  const budget = document.getElementById('jobBudget').value.trim();
+  const projectType = document.getElementById('projectType').value;
+  const expLevel = document.getElementById('expLevel').value;
+  const connectsCost = parseInt(document.getElementById('connectsSlider').value);
+  const competition = document.getElementById('competition').value;
+  const hireRate = document.getElementById('hireRate').value;
+  const myExp = document.getElementById('myExp').value.trim();
+
+  if (!jobDesc) { alert('Please paste the job description.'); return; }
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.textContent = 'Generating...';
+
+  const results = document.getElementById('results');
+  results.classList.add('visible');
+
+  // Stack analysis (instant)
+  // Pass jobDesc always — analyseStack internally decides whether to parse jobStack
+  // field directly (if filled) or extract tech keywords from prose (if not).
+  const stackData = analyseStack(jobDesc);
+  const connectsScore = assessConnects(connectsCost, budget, competition, hireRate, stackData.score);
+  const verdict = getVerdict(connectsScore, stackData.score);
+
+  // Render scores
+  document.getElementById('scoreRow').innerHTML = `
+    <div class="score-card">
+      <div class="score-label">Stack compatibility</div>
+      <div class="score-value" style="color:${scoreColor(stackData.score)}">${stackData.score}<span style="font-size:18px;color:var(--muted)">%</span></div>
+      <div class="score-sub">${stackData.matches.length} match · ${stackData.partials.length} partial · ${stackData.misses.length} gap</div>
+    </div>
+    <div class="score-card">
+      <div class="score-label">Connects ROI</div>
+      <div class="score-value" style="color:${scoreColor(connectsScore)}">${connectsScore}<span style="font-size:18px;color:var(--muted)">%</span></div>
+      <div class="score-sub">${connectsCost} connects · ${competition.replace('-',' ')} competition</div>
+    </div>
+    <div class="score-card">
+      <div class="score-label">Overall verdict</div>
+      <div class="score-value" style="color:${scoreColor((stackData.score+connectsScore)/2)}">${Math.round((stackData.score+connectsScore)/2)}<span style="font-size:18px;color:var(--muted)">%</span></div>
+      <div class="score-sub">Weighted opportunity score</div>
+    </div>
+  `;
+
+  // Verdict bar
+  const v = verdict;
+  document.getElementById('verdictBar').innerHTML = `
+    <div class="verdict-bar ${v.cls}" style="margin-bottom:1.5rem">
+      <div class="verdict-dot"></div>
+      <div>
+        <div class="verdict-text">${v.label}</div>
+        <div class="verdict-reason">${getVerdictReason(stackData.score, connectsScore, connectsCost, competition, budget)}</div>
+      </div>
+    </div>
+  `;
+
+  // Stack chips
+  const allChips = [
+    ...stackData.matches.map(s => `<span class="chip chip-match">${s}</span>`),
+    ...stackData.partials.map(s => `<span class="chip chip-partial">${s}</span>`),
+    ...stackData.misses.map(s => `<span class="chip chip-miss">${s}</span>`)
+  ].join('');
+
+  const jobStackField = document.getElementById('jobStack').value.trim();
+  const extractionNote = jobStackField
+    ? ''
+    : '<div style="font-size:11px;color:var(--muted);margin-bottom:8px">Skills auto-extracted from job description — add explicit skills above to refine.</div>';
+
+  document.getElementById('stackAnalysis').innerHTML = `
+    <div class="section-title">Stack breakdown</div>
+    ${extractionNote}
+    <div class="stack-chips">${allChips || '<span style="color:var(--muted);font-size:13px">No recognisable tech skills found — paste the job\'s skill tags above for better analysis</span>'}</div>
+    <div class="chip-legend">
+      <span><span class="chip chip-match" style="padding:2px 7px;font-size:10px">match</span> Direct skill match</span>
+      <span><span class="chip chip-partial" style="padding:2px 7px;font-size:10px">partial</span> Related / transferable</span>
+      <span><span class="chip chip-miss" style="padding:2px 7px;font-size:10px">gap</span> Would need to learn/disclose</span>
+    </div>
+  `;
+
+  // Show loading for proposal
+  document.getElementById('proposalBody').innerHTML = `
+    <div class="loading-state" id="loadingState">
+      <div class="spinner"></div>
+      <span id="loadingMsg">Crafting your proposal...</span>
+      <div class="progress-bar" style="width:220px"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+  `;
+
+  let progress = 0;
+  const progressInterval = setInterval(() => {
+    progress = Math.min(progress + Math.random() * 12, 88);
+    const pf = document.getElementById('progressFill');
+    if (pf) pf.style.width = progress + '%';
+  }, 300);
+
+  const msgs = ['Reviewing job requirements...', 'Matching your experience...', 'Writing opening hook...', 'Finalising proposal...'];
+  let msgIdx = 0;
+  const msgInterval = setInterval(() => {
+    msgIdx = (msgIdx + 1) % msgs.length;
+    const el = document.getElementById('loadingMsg');
+    if (el) el.textContent = msgs[msgIdx];
+  }, 1800);
+
+  try {
+    const missingSkills = stackData.misses.length > 0
+      ? `The job requires these skills I don't have directly: ${stackData.misses.join(', ')}. Acknowledge gaps briefly if needed but pivot to transferable skills.`
+      : 'My stack is a strong match for this job.';
+
+    const prompt = `You are writing an Upwork proposal for William Thompson, a full-stack developer based in Accra, Ghana, operating under the YookuInc brand.
+
+MY BACKGROUND:
+${myExp}
+
+JOB DETAILS:
+Title: ${jobTitle || 'Not specified'}
+Budget: ${budget || 'Not specified'}
+Type: ${projectType}
+Experience level: ${expLevel}
+Description: ${jobDesc}
+Skills required: ${jobStack || 'See description'}
+
+STACK NOTE: ${missingSkills}
+
+Write a concise, confident Upwork proposal that:
+1. Opens with a specific insight about their problem (NOT "Hi, I'm William" — lead with value)
+2. Briefly explains the exact approach/tools to solve their specific need
+3. References 1-2 genuinely relevant projects from my background (be specific, not generic)
+4. Includes a clear deliverables list
+5. Ends with a direct, low-friction call to action
+6. Tone: direct, confident, zero fluff. No clichés like "I am passionate about" or "I would love to"
+7. Length: 180–260 words maximum
+8. Sign off as: William / YookuInc
+
+Do not use markdown headers or bullet symbols in the proposal — write it as clean flowing text with line breaks only. Output ONLY the proposal text, nothing else.`;
+
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    clearInterval(progressInterval);
+    clearInterval(msgInterval);
+
+    const data = await response.json();
+
+    if (data.error) throw new Error(data.error.message);
+
+    const text = data.content?.find(b => b.type === 'text')?.text || '';
+    generatedProposal = text.trim();
+
+    const pf = document.getElementById('progressFill');
+    if (pf) pf.style.width = '100%';
+
+    setTimeout(() => {
+      document.getElementById('proposalBody').textContent = generatedProposal;
+    }, 200);
+
+  } catch (err) {
+    clearInterval(progressInterval);
+    clearInterval(msgInterval);
+    document.getElementById('proposalBody').innerHTML = `
+      <div class="error-box">Error: ${err.message || 'Something went wrong. Check your connection and try again.'}</div>
+    `;
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Analyse & Generate Proposal';
+}
+
+function getVerdictReason(compat, connects, cost, competition, budget) {
+  const parts = [];
+  if (compat >= 70) parts.push('strong stack match');
+  else if (compat >= 45) parts.push('partial stack match');
+  else parts.push('significant skill gaps');
+  if (cost >= 10) parts.push(`${cost} connects is high cost`);
+  if (competition === 'very-high' || competition === 'high') parts.push('heavy competition');
+  if (competition === 'low') parts.push('low competition');
+  const budgetNum = parseInt((budget || '0').replace(/[^0-9]/g, '')) || 0;
+  if (budgetNum >= 800) parts.push('strong budget');
+  else if (budgetNum < 200 && budgetNum > 0) parts.push('low budget');
+  return parts.length ? parts.join(' · ') : 'Based on available signals';
+}
+
+function copyProposal() {
+  if (!generatedProposal) return;
+  navigator.clipboard.writeText(generatedProposal).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+</script>
+</body>
+</html>
